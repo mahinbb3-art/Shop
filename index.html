@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>BD E-Shop Complete</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #E2136E; /* bKash inspired pink/red */
+            --primary-dark: #b80f5a;
+            --secondary: #F37A20; /* Nagad inspired orange */
+            --bg-color: #f1f5f9;
+            --surface: #ffffff;
+            --text-main: #0f172a;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #cbd5e1;
+            display: flex;
+            justify-content: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Main Mobile Container */
+        #app-container {
+            width: 100%;
+            max-width: 480px;
+            height: 100%;
+            background-color: var(--bg-color);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 0 25px rgba(0,0,0,0.2);
+        }
+
+        .page-layer {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: var(--bg-color);
+            z-index: 10;
+            display: none;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding-bottom: 80px;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Splash Screen */
+        #splash {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            z-index: 999;
+        }
+        .spinner {
+            border: 4px solid rgba(255,255,255,0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            width: 45px; height: 45px;
+            animation: spin 1s linear infinite;
+            margin-top: 25px;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Typography & Utility */
+        h1, h2, h3, h4 { color: var(--text-main); }
+        p { color: var(--text-light); }
+        .text-center { text-align: center; }
+        .mt-2 { margin-top: 0.5rem; }
+        .mt-4 { margin-top: 1rem; }
+        .mb-2 { margin-bottom: 0.5rem; }
+        .mb-4 { margin-bottom: 1rem; }
+        .p-4 { padding: 1rem; }
+        .w-100 { width: 100%; }
+        
+        /* Forms & Buttons */
+        .input-group { position: relative; margin-bottom: 15px; }
+        .input-group label { display: block; font-size: 12px; font-weight: 500; color: var(--text-light); margin-bottom: 5px; }
+        .input-group input, .input-group textarea, .input-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 14px;
+            background: var(--surface);
+            outline: none;
+            transition: border 0.3s, box-shadow 0.3s;
+        }
+        .input-group input:focus, .input-group textarea:focus { 
+            border-color: var(--primary); 
+            box-shadow: 0 0 0 3px rgba(226, 19, 110, 0.1);
+        }
+        .toggle-password {
+            position: absolute; right: 15px; top: 38px; cursor: pointer; fill: var(--text-light);
+        }
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.1s;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .btn:active { transform: scale(0.98); background: var(--primary-dark); }
+        .btn-outline { background: transparent; color: var(--primary); border: 2px solid var(--primary); }
+        .link { color: var(--primary); text-decoration: none; font-weight: 600; cursor: pointer; }
+
+        /* Header */
+        .header {
+            position: sticky; top: 0;
+            background: var(--surface);
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            z-index: 50;
+        }
+        .header-title { flex: 1; text-align: center; font-weight: 700; font-size: 18px; color: var(--text-main); }
+        .back-btn { cursor: pointer; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; background: var(--bg-color); border-radius: 50%; fill: var(--text-main); }
+        .header-actions { display: flex; gap: 15px; align-items: center; }
+        .header-icon { cursor: pointer; fill: var(--text-main); transition: 0.2s; position: relative; }
+        .header-icon:active { transform: scale(0.9); }
+        .notification-dot { position: absolute; top: 0; right: 2px; width: 8px; height: 8px; background: var(--primary); border-radius: 50%; border: 2px solid white; }
+
+        /* Slider */
+        .slider-container {
+            width: 100%; height: 200px; position: relative; overflow: hidden; background: #fff;
+        }
+        .slider-track {
+            display: flex; width: 300%; height: 100%; transition: transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        .slide { width: 100%; height: 100%; object-fit: cover; }
+        .slider-dots {
+            position: absolute; bottom: 12px; width: 100%; display: flex; justify-content: center; gap: 6px;
+        }
+        .dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.4); transition: 0.3s; }
+        .dot.active { background: white; width: 20px; border-radius: 4px; }
+
+        /* Categories */
+        .categories-wrapper { display: flex; overflow-x: auto; gap: 10px; padding: 15px; scrollbar-width: none; }
+        .categories-wrapper::-webkit-scrollbar { display: none; }
+        .category-chip { 
+            padding: 8px 16px; background: white; border-radius: 20px; font-size: 13px; font-weight: 500; 
+            white-space: nowrap; cursor: pointer; border: 1px solid var(--border); transition: 0.2s;
+        }
+        .category-chip.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+        /* Product Grid */
+        .product-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; padding: 0 15px 15px; }
+        .product-card {
+            background: var(--surface); border-radius: 16px; padding: 12px; box-shadow: var(--shadow);
+            display: flex; flex-direction: column; cursor: pointer; transition: transform 0.2s; position: relative;
+        }
+        .product-card:active { transform: scale(0.98); }
+        .product-badge { position: absolute; top: 10px; left: 10px; background: #10b981; color: white; font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 6px; }
+        .product-img { width: 100%; height: 140px; object-fit: contain; border-radius: 10px; margin-bottom: 10px; background: var(--bg-color); padding: 5px; }
+        .product-title { font-size: 13px; font-weight: 600; color: var(--text-main); line-height: 1.3; height: 34px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+        .product-price { font-size: 15px; font-weight: 700; color: var(--primary); margin: 8px 0; }
+        
+        /* Direct Buy & Cart Buttons */
+        .action-row { display: flex; gap: 8px; margin-top: auto; }
+        .btn-sm-cart {
+            background: var(--bg-color); color: var(--primary); border: 1px solid var(--primary);
+            width: 40px; padding: 8px 0; border-radius: 8px; display: flex; justify-content: center; align-items: center; cursor: pointer; transition: 0.2s; flex: 0 0 auto;
+        }
+        .btn-sm-cart:active { background: var(--primary); color: white; }
+        .btn-sm-buy {
+            background: var(--primary); color: white; border: none; flex: 1;
+            padding: 8px; border-radius: 8px; font-size: 13px; font-weight: 600; text-align: center; cursor: pointer; transition: 0.2s;
+        }
+        .btn-sm-buy:active { background: var(--primary-dark); }
+
+        /* Details Page */
+        .details-header { position: absolute; top: 0; width: 100%; padding: 15px; display: flex; justify-content: space-between; z-index: 20; }
+        .details-img-container { width: 100%; height: 320px; background: white; display: flex; justify-content: center; align-items: center; padding: 20px; }
+        .details-img { width: 100%; height: 100%; object-fit: contain; }
+        .details-info { padding: 25px 20px; background: var(--bg-color); border-radius: 25px 25px 0 0; margin-top: -25px; position: relative; z-index: 10; min-height: 50vh; }
+        .details-tag { display: inline-block; padding: 4px 10px; background: #e2e8f0; border-radius: 6px; font-size: 12px; font-weight: 600; margin-bottom: 10px; color: var(--text-light); }
+        .details-bottom { position: fixed; bottom: 0; width: 100%; max-width: 480px; padding: 15px 20px; background: white; box-shadow: 0 -4px 15px rgba(0,0,0,0.05); display: flex; gap: 15px; z-index: 30; }
+        
+        /* Search Input Overlay */
+        .search-bar-container { flex: 1; display: flex; align-items: center; background: var(--bg-color); border-radius: 20px; padding: 6px 15px; margin-left: 10px; }
+        .search-bar-container input { border: none; background: transparent; outline: none; width: 100%; font-size: 14px; margin-left: 8px; }
+
+        /* Notification Card */
+        .notification-card { background: white; padding: 15px; border-radius: 12px; margin-bottom: 15px; box-shadow: var(--shadow); border-left: 4px solid var(--primary); }
+        .notification-card h4 { font-size: 14px; margin-bottom: 5px; }
+        .notification-card p { font-size: 12px; color: var(--text-light); }
+        .notification-time { font-size: 10px; color: #94a3b8; display: block; margin-top: 8px; text-align: right; }
+
+        /* Cart Page */
+        .cart-item { display: flex; align-items: center; background: white; padding: 15px; margin: 10px 15px; border-radius: 12px; box-shadow: var(--shadow); position: relative; }
+        .cart-item img { width: 70px; height: 70px; object-fit: contain; border-radius: 8px; margin-right: 15px; background: var(--bg-color); padding: 5px; }
+        .cart-item-info { flex: 1; }
+        .cart-item-title { font-size: 14px; font-weight: 600; margin-bottom: 5px; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .cart-item-price { color: var(--primary); font-weight: 700; font-size: 15px; }
+        .qty-controls { display: flex; align-items: center; gap: 10px; background: var(--bg-color); padding: 4px 8px; border-radius: 8px; width: fit-content; margin-top: 8px; }
+        .qty-btn { background: white; border: none; width: 24px; height: 24px; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,0.1); display: flex; justify-content: center; align-items: center; color: var(--text-main); }
+        .remove-btn { position: absolute; top: 15px; right: 15px; color: #ef4444; background: #fee2e2; width: 28px; height: 28px; border-radius: 50%; display: flex; justify-content: center; align-items: center; cursor: pointer; }
+
+        /* Checkout Page */
+        .payment-box { background: white; padding: 20px; border-radius: 16px; margin-bottom: 15px; box-shadow: var(--shadow); }
+        .radio-group { display: flex; gap: 15px; margin-top: 15px; }
+        .radio-option { flex: 1; border: 2px solid var(--border); border-radius: 10px; padding: 12px; text-align: center; cursor: pointer; font-weight: 600; transition: 0.2s; position: relative; }
+        .radio-option input { position: absolute; opacity: 0; }
+        .radio-option.selected { border-color: var(--primary); background: rgba(226, 19, 110, 0.05); color: var(--primary); }
+        .copy-box { display: flex; align-items: center; background: var(--bg-color); padding: 12px 15px; border-radius: 8px; margin-top: 15px; justify-content: space-between; border: 1px dashed #94a3b8; }
+        .copy-btn { background: var(--primary); color: white; border: none; padding: 6px 12px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 12px; }
+
+        /* Profile & Orders */
+        .profile-header { background: white; padding: 30px 20px; text-align: center; border-radius: 0 0 25px 25px; box-shadow: var(--shadow); }
+        .avatar { width: 90px; height: 90px; background: linear-gradient(135deg, var(--primary), var(--secondary)); border-radius: 50%; margin: 0 auto 15px; display: flex; align-items: center; justify-content: center; border: 4px solid white; box-shadow: var(--shadow); }
+        .order-card { background: white; padding: 15px; border-radius: 12px; margin-bottom: 15px; box-shadow: var(--shadow); border-left: 4px solid var(--primary); }
+        .order-header { display: flex; justify-content: space-between; margin-bottom: 10px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+        .order-status { background: #dcfce7; color: #166534; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+
+        /* Support Page */
+        .support-card { background: white; padding: 15px 20px; border-radius: 12px; display: flex; align-items: center; gap: 15px; margin-bottom: 15px; box-shadow: var(--shadow); text-decoration: none; color: var(--text-main); transition: 0.2s; }
+        .support-card:active { transform: scale(0.98); }
+        .support-icon { width: 45px; height: 45px; border-radius: 50%; display: flex; justify-content: center; align-items: center; }
+        .icon-wa { background: #25D366; fill: white; }
+        .icon-call { background: var(--primary); fill: white; }
+
+        /* Bottom Nav */
+        #bottom-nav {
+            position: absolute; bottom: 0; width: 100%; height: 70px; background: var(--surface);
+            box-shadow: 0 -4px 15px rgba(0,0,0,0.05); display: flex; justify-content: space-around;
+            align-items: center; z-index: 50; display: none; padding-bottom: 5px; border-top: 1px solid var(--border);
+        }
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center; font-size: 11px;
+            color: var(--text-light); cursor: pointer; font-weight: 500; width: 25%; position: relative;
+        }
+        .nav-item svg { width: 24px; height: 24px; margin-bottom: 4px; fill: currentColor; transition: 0.3s; }
+        .nav-item.active { color: var(--primary); }
+        .nav-item.active svg { transform: translateY(-3px); }
+        .cart-badge { position: absolute; top: -5px; right: 20px; background: var(--primary); color: white; font-size: 10px; font-weight: bold; width: 16px; height: 16px; border-radius: 50%; display: flex; justify-content: center; align-items: center; border: 2px solid white; display: none; }
+
+        /* Toast */
+        #toast {
+            position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-20px);
+            background: rgba(15, 23, 42, 0.9); color: white; padding: 12px 24px; border-radius: 30px;
+            font-size: 14px; font-weight: 500; box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 9999;
+            opacity: 0; pointer-events: none; transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55); white-space: nowrap;
+        }
+        #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    </style>
+</head>
+<body>
+
+<div id="app-container">
+    
+    <!-- Toast Notification -->
+    <div id="toast">Message</div>
+
+    <!-- Splash Screen -->
+    <div id="splash" class="page-layer" style="display: flex;">
+        <svg width="80" height="80" viewBox="0 0 24 24" fill="white"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/></svg>
+        <h1 style="margin-top: 15px; font-weight: 800; letter-spacing: 1px; font-size: 28px;">BD E-Shop</h1>
+        <p style="color: rgba(255,255,255,0.8); font-size: 14px;">Smart Shopping</p>
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Login Screen -->
+    <div id="login" class="page-layer">
+        <div style="padding: 40px 25px; height: 100%; display: flex; flex-direction: column; justify-content: center; background: white;">
+            <div class="text-center mb-4">
+                <svg width="60" height="60" fill="var(--primary)" viewBox="0 0 24 24" style="margin-bottom:10px;"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+                <h2 style="font-size: 24px; font-weight: 700;">Welcome Back!</h2>
+                <p>Login to continue shopping</p>
+            </div>
+            <div class="input-group">
+                <label>Email Address</label>
+                <input type="email" id="login-email" placeholder="Enter your email">
+            </div>
+            <div class="input-group">
+                <label>Password</label>
+                <input type="password" id="login-password" placeholder="Enter your password">
+                <svg class="toggle-password" onclick="app.togglePassword('login-password')" width="20" height="20" viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+            </div>
+            <button class="btn mt-2" onclick="app.login()">Login Securely</button>
+            <p class="text-center mt-4">Don't have an account? <span class="link" onclick="app.navigate('signup')">Sign Up</span></p>
+        </div>
+    </div>
+
+    <!-- Signup Screen -->
+    <div id="signup" class="page-layer">
+        <div style="padding: 40px 25px; height: 100%; display: flex; flex-direction: column; justify-content: center; background: white;">
+            <div class="text-center mb-4">
+                <h2 style="font-size: 24px; font-weight: 700;">Create Account</h2>
+                <p>Join the best online shop in BD</p>
+            </div>
+            <div class="input-group">
+                <label>Email Address</label>
+                <input type="email" id="signup-email" placeholder="Valid email address">
+            </div>
+            <div class="input-group">
+                <label>Password</label>
+                <input type="password" id="signup-password" placeholder="Min 6 characters">
+                <svg class="toggle-password" onclick="app.togglePassword('signup-password')" width="20" height="20" viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+            </div>
+            <button class="btn mt-2" onclick="app.signup()">Sign Up Now</button>
+            <p class="text-center mt-4">Already have an account? <span class="link" onclick="app.navigate('login')">Login</span></p>
+        </div>
+    </div>
+
+    <!-- Home Screen -->
+    <div id="home" class="page-layer">
+        <div class="header">
+            <div class="header-title" style="text-align: left; font-size: 22px; color: var(--primary); font-weight: 800;">BD E-Shop</div>
+            <div class="header-actions">
+                <!-- Search Icon -->
+                <svg class="header-icon" onclick="app.navigate('search')" width="24" height="24" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+                <!-- Notification Icon -->
+                <div class="header-icon" onclick="app.navigate('notifications')">
+                    <svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2zm-2 1H8v-6c0-2.48 1.51-4.5 4-4.5s4 2.02 4 4.5v6z"/></svg>
+                    <div class="notification-dot"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Image Slider -->
+        <div class="slider-container" id="slider">
+            <div class="slider-track" id="slider-track">
+                <img src="https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?auto=format&fit=crop&w=600&q=80" class="slide" alt="Banner 1">
+                <img src="https://images.unsplash.com/photo-1472851294608-062f824d29cc?auto=format&fit=crop&w=600&q=80" class="slide" alt="Banner 2">
+                <img src="https://images.unsplash.com/photo-1607082349566-187342175e2f?auto=format&fit=crop&w=600&q=80" class="slide" alt="Banner 3">
+            </div>
+            <div class="slider-dots">
+                <div class="dot active"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+            </div>
+        </div>
+
+        <!-- Categories -->
+        <div class="categories-wrapper" id="category-list">
+            <div class="category-chip active" onclick="app.filterCategory('All', this)">All Products</div>
+            <div class="category-chip" onclick="app.filterCategory('Electronics', this)">Electronics</div>
+            <div class="category-chip" onclick="app.filterCategory('Fashion', this)">Fashion</div>
+            <div class="category-chip" onclick="app.filterCategory('Accessories', this)">Accessories</div>
+        </div>
+
+        <div style="padding: 0 15px 10px; display: flex; justify-content: space-between; align-items: center;">
+            <h3 style="font-size: 16px;">Trending Now</h3>
+        </div>
+
+        <div class="product-grid" id="product-list">
+            <!-- Products injected here via JS -->
+        </div>
+    </div>
+
+    <!-- Search Screen -->
+    <div id="search" class="page-layer" style="z-index: 30; background: var(--surface);">
+        <div class="header">
+            <div class="back-btn" onclick="app.navigate('home')">
+                <svg width="24" height="24" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+            </div>
+            <div class="search-bar-container">
+                <svg width="18" height="18" fill="var(--text-light)" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+                <input type="text" id="search-input" oninput="app.handleSearch(this.value)" placeholder="Search products..." autofocus>
+            </div>
+        </div>
+        <div class="product-grid" id="search-results" style="padding-top: 15px; background: var(--bg-color); min-height: 100vh;">
+            <!-- Search results injected here -->
+            <p style="grid-column: span 2; text-align: center; color: var(--text-light); margin-top: 20px;">Type to start searching</p>
+        </div>
+    </div>
+
+    <!-- Notifications Screen -->
+    <div id="notifications" class="page-layer" style="z-index: 30;">
+        <div class="header">
+            <div class="back-btn" onclick="app.navigate('home')">
+                <svg width="24" height="24" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+            </div>
+            <div class="header-title">Notifications</div>
+            <div style="width: 36px;"></div>
+        </div>
+        <div class="p-4">
+            <div class="notification-card">
+                <h4>🎉 Welcome to BD E-Shop!</h4>
+                <p>Thank you for joining. Enjoy smart shopping with the best deals across Bangladesh.</p>
+                <span class="notification-time">Just now</span>
+            </div>
+            <div class="notification-card">
+                <h4>🔥 Flash Sale is Live</h4>
+                <p>Get up to 50% off on all Electronic items. Limited time offer!</p>
+                <span class="notification-time">2 hours ago</span>
+            </div>
+            <div class="notification-card">
+                <h4>🚚 Free Delivery</h4>
+                <p>Enjoy free delivery on your first order. Use code: FIRSTFREE</p>
+                <span class="notification-time">1 day ago</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Details Screen -->
+    <div id="details" class="page-layer" style="z-index: 40; background: white; padding-bottom: 0;">
+        <div class="details-header">
+            <div class="back-btn" onclick="app.navigate('home')">
+                <svg width="24" height="24" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+            </div>
+            <div class="back-btn" onclick="app.navigate('cart')">
+                <svg width="20" height="20" viewBox="0 0 24 24"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/></svg>
+            </div>
+        </div>
+        <div class="details-img-container">
+            <img src="" id="detail-img" class="details-img" alt="Product">
+        </div>
+        <div class="details-info">
+            <span class="details-tag" id="detail-category">Category</span>
+            <h2 id="detail-title" style="font-size: 20px; line-height: 1.3; margin-bottom: 10px;">Product Name</h2>
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 15px; margin-bottom: 15px;">
+                <h2 class="product-price" id="detail-price" style="font-size: 26px; margin: 0;">৳0</h2>
+                <div style="font-size: 12px; color: #10b981; font-weight: 700; background: #dcfce7; padding: 4px 10px; border-radius: 6px;">In Stock</div>
+            </div>
+            
+            <h4 style="margin-bottom: 8px; font-size: 15px;">Product Description</h4>
+            <p id="detail-desc" style="font-size: 14px; line-height: 1.6; color: var(--text-light);"></p>
+            
+            <div style="height: 100px;"></div> <!-- Spacer for bottom bar -->
+        </div>
+        <div class="details-bottom">
+            <button class="btn btn-outline" style="flex: 1; display: flex; justify-content: center; align-items: center;" onclick="app.addCurrentToCart()">
+                <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M11 9h2V6h3V4h-3V1h-2v3H8v2h3v3zm-4 9c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zm10 0c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2zm-8.9-5h7.45c.75 0 1.41-.41 1.75-1.03l3.86-7.01L19.42 4l-3.87 7H8.53L4.27 2H1v2h2l3.6 7.59-1.35 2.44C4.52 15.37 5.48 17 7 17h12v-2H7l1.1-2z"/></svg>
+            </button>
+            <button class="btn" style="flex: 3;" onclick="app.buyNowCurrent()">Buy Now</button>
+        </div>
+    </div>
+
+    <!-- Cart Screen -->
+    <div id="cart" class="page-layer">
+        <div class="header">
+            <div class="header-title">My Cart</div>
+            <div style="font-size: 14px; font-weight: 600; color: var(--primary); cursor: pointer;" onclick="app.clearCart()">Clear</div>
+        </div>
+        <div id="cart-items-container" style="padding-top: 5px;">
+            <!-- Cart items injected here -->
+        </div>
+        <div id="cart-empty" class="text-center" style="margin-top: 80px; display: none;">
+            <svg width="80" height="80" fill="#cbd5e1" viewBox="0 0 24 24"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/></svg>
+            <h3 class="mt-4" style="color: var(--text-light);">Your cart is empty</h3>
+            <button class="btn btn-outline" style="width: 200px; margin: 20px auto;" onclick="app.navigate('home')">Start Shopping</button>
+        </div>
+        <div id="cart-summary" style="padding: 20px; background: white; margin-top: 20px; border-radius: 20px 20px 0 0; box-shadow: 0 -4px 15px rgba(0,0,0,0.05);">
+            <div style="display: flex; justify-content: space-between; font-size: 14px; color: var(--text-light); margin-bottom: 10px;">
+                <span>Subtotal</span>
+                <span id="cart-subtotal">৳0</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 14px; color: var(--text-light); margin-bottom: 15px; border-bottom: 1px solid var(--border); padding-bottom: 15px;">
+                <span>Delivery Fee</span>
+                <span>৳60</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-weight: 700; font-size: 18px; margin-bottom: 20px;">
+                <span>Total Amount:</span>
+                <span id="cart-total" style="color: var(--primary);">৳0</span>
+            </div>
+            <button class="btn" onclick="app.navigate('checkout')">Proceed to Checkout</button>
+        </div>
+    </div>
+
+    <!-- Checkout Screen -->
+    <div id="checkout" class="page-layer" style="z-index: 20;">
+        <div class="header">
+            <div class="back-btn" onclick="app.navigate('cart')">
+                <svg width="24" height="24" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+            </div>
+            <div class="header-title">Checkout</div>
+            <div style="width: 36px;"></div>
+        </div>
+        <div class="p-4">
+            <div class="payment-box">
+                <h3 style="font-size: 16px; margin-bottom: 15px;">Shipping Details</h3>
+                <div class="input-group">
+                    <label>Full Name</label>
+                    <input type="text" id="chk-name" placeholder="Enter your full name">
+                </div>
+                <div class="input-group">
+                    <label>Phone Number</label>
+                    <input type="tel" id="chk-phone" placeholder="01XXXXXXXXX">
+                </div>
+                <div class="input-group">
+                    <label>Delivery Address</label>
+                    <textarea id="chk-address" rows="3" placeholder="House, Road, Area, City"></textarea>
+                </div>
+            </div>
+
+            <div class="payment-box">
+                <h3 style="font-size: 16px; margin-bottom: 5px;">Payment Method</h3>
+                <p style="font-size: 12px; color: var(--text-light); margin-bottom: 15px;">Select option to send money manually</p>
+                
+                <div class="radio-group">
+                    <label class="radio-option selected" id="opt-bkash" onclick="app.selectPayment('bkash')">
+                        <input type="radio" name="payment" value="bkash" checked>
+                        bKash
+                    </label>
+                    <label class="radio-option" id="opt-nagad" onclick="app.selectPayment('nagad')">
+                        <input type="radio" name="payment" value="nagad">
+                        Nagad
+                    </label>
+                </div>
+
+                <div class="copy-box">
+                    <div>
+                        <p style="font-size: 11px; color: var(--text-light); margin-bottom: 2px;">Send money to this number:</p>
+                        <strong style="font-size: 16px; letter-spacing: 1px; color: var(--text-main);">01827006036</strong>
+                    </div>
+                    <button class="copy-btn" onclick="app.copyNumber()">Copy</button>
+                </div>
+
+                <div class="input-group" style="margin-top: 20px; margin-bottom: 0;">
+                    <label>Transaction ID (TrxID)</label>
+                    <input type="text" id="chk-trxid" placeholder="Enter TrxID after sending money">
+                </div>
+            </div>
+
+            <div class="payment-box" style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 style="font-size: 16px;">Total Payable</h3>
+                <h2 style="color: var(--primary);" id="checkout-final-total">৳0</h2>
+            </div>
+
+            <button class="btn" onclick="app.placeOrder()">Confirm Order</button>
+        </div>
+    </div>
+
+    <!-- Profile Screen -->
+    <div id="profile" class="page-layer">
+        <div class="profile-header">
+            <div class="avatar">
+                <svg width="45" height="45" fill="white" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+            </div>
+            <h3 id="profile-email" style="font-size: 16px; word-break: break-all;">user@example.com</h3>
+            <p style="font-size: 12px; color: var(--text-light); margin-top: 5px;">Premium Member</p>
+        </div>
+
+        <div class="p-4">
+            <h3 style="font-size: 16px; margin-bottom: 15px;">My Orders</h3>
+            <div id="order-history-container">
+                <!-- Orders injected here -->
+                <p class="text-center" style="font-size: 13px; margin: 20px 0;">Loading orders...</p>
+            </div>
+            
+            <button class="btn btn-outline mt-4" onclick="app.logout()">
+                <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
+                Logout
+            </button>
+        </div>
+    </div>
+
+    <!-- Support Screen -->
+    <div id="support" class="page-layer">
+        <div class="header">
+            <div class="header-title">Help & Support</div>
+        </div>
+        <div class="p-4">
+            <p style="font-size: 13px; margin-bottom: 20px; text-align: center;">We are here to help you 24/7. Reach out to us via any channel below.</p>
+
+            <a href="https://wa.me/8801827006036" target="_blank" class="support-card">
+                <div class="support-icon icon-wa">
+                    <svg width="24" height="24" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                </div>
+                <div>
+                    <h4 style="margin-bottom: 3px; font-size: 15px;">WhatsApp Chat</h4>
+                    <p style="font-size: 12px;">Instant reply guaranteed</p>
+                </div>
+            </a>
+
+            <a href="tel:01827006036" class="support-card">
+                <div class="support-icon icon-call">
+                    <svg width="24" height="24" viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+                </div>
+                <div>
+                    <h4 style="margin-bottom: 3px; font-size: 15px;">Call Center</h4>
+                    <p style="font-size: 12px;">01827006036</p>
+                </div>
+            </a>
+
+            <div class="payment-box mt-4">
+                <h4 style="margin-bottom: 15px; font-size: 15px;">Send a Message</h4>
+                <div class="input-group">
+                    <label>Subject</label>
+                    <input type="text" id="support-subject" placeholder="What is this regarding?">
+                </div>
+                <div class="input-group">
+                    <label>Message</label>
+                    <textarea id="support-msg" rows="4" placeholder="Describe your issue in detail..."></textarea>
+                </div>
+                <button class="btn" onclick="app.submitSupport()">Submit Ticket</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div id="bottom-nav">
+        <div class="nav-item active" onclick="app.navigate('home')" id="nav-home">
+            <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+            Home
+        </div>
+        <div class="nav-item" onclick="app.navigate('cart')" id="nav-cart">
+            <div class="cart-badge" id="nav-cart-badge">0</div>
+            <svg viewBox="0 0 24 24"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/></svg>
+            Cart
+        </div>
+        <div class="nav-item" onclick="app.navigate('support')" id="nav-support">
+            <svg viewBox="0 0 24 24"><path d="M12 2c5.52 0 10 4.48 10 10s-4.48 10-10 10S2 17.52 2 12 6.48 2 12 2zm1 15h-2v-2h2v2zm0-4h-2c0-3.25 3-3 3-5 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 2.5-3 2.75-3 5z"/></svg>
+            Support
+        </div>
+        <div class="nav-item" onclick="app.navigate('profile')" id="nav-profile">
+            <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+            Profile
+        </div>
+    </div>
+
+</div>
+
+<!-- Firebase SDKs -->
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+    import { getDatabase, ref, push, onValue } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
+
+    // Firebase Config
+    const firebaseConfig = {
+        apiKey: "AIzaSyC6lOMWMBvY4ci5y9q21XorU1TxGeedIso",
+        authDomain: "earning-df960.firebaseapp.com",
+        databaseURL: "https://earning-df960-default-rtdb.firebaseio.com",
+        projectId: "earning-df960",
+        storageBucket: "earning-df960.firebasestorage.app",
+        messagingSenderId: "17327950029",
+        appId: "1:17327950029:web:5ea15bcfb537f2a75c8184",
+        measurementId: "G-YCZS86QFMY"
+    };
+
+    // Init Firebase
+    const appBase = initializeApp(firebaseConfig);
+    const auth = getAuth(appBase);
+    const db = getDatabase(appBase);
+
+    // Mock Products Database
+    const products =[
+        { id: 1, name: "Premium Cotton T-Shirt Mens", price: 450, category: "Fashion", img: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=400&q=80", desc: "100% premium combed cotton t-shirt for daily use. Highly comfortable, breathable, and pre-shrunk to maintain its shape after washing." },
+        { id: 2, name: "Pro Wireless Bluetooth Earbuds", price: 1250, category: "Electronics", img: "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=400&q=80", desc: "Experience high-fidelity audio with deep bass. Features active noise cancellation, touch controls, and up to 24 hours of total battery life with the charging case. Sweat & water-resistant." },
+        { id: 3, name: "Smart Watch Series X", price: 2100, category: "Electronics", img: "https://images.unsplash.com/photo-1546868871-7041f2a55e12?auto=format&fit=crop&w=400&q=80", desc: "Track your fitness, heart rate, sleep patterns, and read notifications straight from your wrist. Features a brilliant AMOLED display and 7-day battery life." },
+        { id: 4, name: "Classic Casual Sneakers", price: 1550, category: "Fashion", img: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=400&q=80", desc: "Lightweight and stylish casual sneakers perfect for everyday walking and running. Breathable mesh upper and shock-absorbing sole." },
+        { id: 5, name: "Genuine Leather Men's Wallet", price: 650, category: "Accessories", img: "https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=400&q=80", desc: "Crafted from 100% genuine top-grain leather. Features 8 card slots, 2 cash compartments, and RFID blocking technology to keep your cards secure." },
+        { id: 6, name: "Polarized Aviator Sunglasses", price: 350, category: "Accessories", img: "https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=400&q=80", desc: "Protect your eyes with style. UV400 protection guaranteed, reducing glare from reflective surfaces like water and roads." },
+        { id: 7, name: "RGB Gaming Mouse 10000 DPI", price: 850, category: "Electronics", img: "https://images.unsplash.com/photo-1527814050087-379381547996?auto=format&fit=crop&w=400&q=80", desc: "Ergonomic gaming mouse with customizable RGB lighting. Adjustable DPI up to 10,000 for precise targeting and quick movements." },
+        { id: 8, name: "Traditional Cotton Panjabi", price: 1100, category: "Fashion", img: "https://images.unsplash.com/photo-1583391733958-650fac5ebf7f?auto=format&fit=crop&w=400&q=80", desc: "Elegant and traditional cotton Panjabi. Perfect for festivals and formal wear. Soft fabric ensures maximum comfort throughout the day." },
+        { id: 9, name: "Waterproof Laptop Backpack", price: 1450, category: "Accessories", img: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=400&q=80", desc: "Durable, water-resistant backpack designed to carry laptops up to 15.6 inches safely. Multiple compartments for organized storage." },
+        { id: 10, name: "Portable Mini Bluetooth Speaker", price: 750, category: "Electronics", img: "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=400&q=80", desc: "Compact size but massive sound. This mini speaker delivers rich bass and 8 hours of playtime. Perfect for travel and outdoor parties." }
+    ];
+
+    let cart = JSON.parse(localStorage.getItem('eshop_cart_v2')) ||[];
+    let currentProduct = null;
+    let currentUser = null;
+
+    // App State & UI Methods
+    const app = {
+        pages:['splash', 'login', 'signup', 'home', 'details', 'cart', 'checkout', 'profile', 'support', 'search', 'notifications'],
+        
+        showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        },
+
+        navigate(pageId) {
+            this.pages.forEach(p => {
+                const el = document.getElementById(p);
+                if(el) el.style.display = 'none';
+            });
+            document.getElementById(pageId).style.display = 'block';
+            
+            // Bottom Nav Visibility
+            const nav = document.getElementById('bottom-nav');
+            if(['home', 'cart', 'profile', 'support'].includes(pageId)) {
+                nav.style.display = 'flex';
+                // Active state
+                document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+                if(document.getElementById('nav-' + pageId)) {
+                    document.getElementById('nav-' + pageId).classList.add('active');
+                }
+            } else {
+                nav.style.display = 'none';
+            }
+
+            // Page specific initializers
+            window.scrollTo(0,0);
+            if(pageId === 'home') this.renderProducts('All');
+            if(pageId === 'cart') this.renderCart();
+            if(pageId === 'checkout') this.renderCheckout();
+            if(pageId === 'profile' && currentUser) this.fetchOrders();
+            if(pageId === 'search') document.getElementById('search-input').focus();
+            
+            this.updateCartBadge();
+        },
+
+        togglePassword(id) {
+            const input = document.getElementById(id);
+            input.type = input.type === 'password' ? 'text' : 'password';
+        },
+
+        async login() {
+            const email = document.getElementById('login-email').value.trim();
+            const pass = document.getElementById('login-password').value;
+            if(!email || !pass) return this.showToast('Please enter email and password');
+            
+            const btn = document.querySelector('#login .btn');
+            btn.innerHTML = 'Logging in...';
+            
+            try {
+                await signInWithEmailAndPassword(auth, email, pass);
+                this.showToast('Login successful!');
+                document.getElementById('login-email').value = '';
+                document.getElementById('login-password').value = '';
+            } catch (error) {
+                this.showToast(error.message.replace('Firebase: ', ''));
+            } finally {
+                btn.innerHTML = 'Login Securely';
+            }
+        },
+
+        async signup() {
+            const email = document.getElementById('signup-email').value.trim();
+            const pass = document.getElementById('signup-password').value;
+            if(!email || !pass) return this.showToast('Please fill all fields');
+            if(pass.length < 6) return this.showToast('Password must be at least 6 characters');
+            
+            const btn = document.querySelector('#signup .btn');
+            btn.innerHTML = 'Creating...';
+
+            try {
+                await createUserWithEmailAndPassword(auth, email, pass);
+                this.showToast('Account created successfully!');
+                document.getElementById('signup-email').value = '';
+                document.getElementById('signup-password').value = '';
+            } catch (error) {
+                this.showToast(error.message.replace('Firebase: ', ''));
+            } finally {
+                btn.innerHTML = 'Sign Up Now';
+            }
+        },
+
+        async logout() {
+            try {
+                await signOut(auth);
+                this.showToast('Logged out successfully');
+            } catch(error) {
+                this.showToast(error.message);
+            }
+        },
+
+        filterCategory(cat, element) {
+            document.querySelectorAll('.category-chip').forEach(el => el.classList.remove('active'));
+            if(element) element.classList.add('active');
+            this.renderProducts(cat);
+        },
+
+        getProductHTML(p) {
+            return `
+                <div class="product-card" onclick="app.openDetails(${p.id})">
+                    ${p.id <= 3 ? '<div class="product-badge">NEW</div>' : ''}
+                    <img src="${p.img}" class="product-img" alt="${p.name}" loading="lazy">
+                    <div class="product-title">${p.name}</div>
+                    <div class="product-price">৳${p.price}</div>
+                    <div class="action-row">
+                        <div class="btn-sm-cart" onclick="event.stopPropagation(); app.addToCart(${p.id})">
+                            <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><path d="M11 9h2V6h3V4h-3V1h-2v3H8v2h3v3zm-4 9c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zm10 0c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2zm-8.9-5h7.45c.75 0 1.41-.41 1.75-1.03l3.86-7.01L19.42 4l-3.87 7H8.53L4.27 2H1v2h2l3.6 7.59-1.35 2.44C4.52 15.37 5.48 17 7 17h12v-2H7l1.1-2z"/></svg>
+                        </div>
+                        <button class="btn-sm-buy" onclick="event.stopPropagation(); app.buyNow(${p.id})">Buy Now</button>
+                    </div>
+                </div>
+            `;
+        },
+
+        renderProducts(category = 'All') {
+            const container = document.getElementById('product-list');
+            let html = '';
+            
+            const filtered = category === 'All' ? products : products.filter(p => p.category === category);
+            
+            if(filtered.length === 0) {
+                container.innerHTML = `<p style="grid-column: span 2; text-align:center; padding: 20px;">No products found.</p>`;
+                return;
+            }
+
+            filtered.forEach(p => {
+                html += this.getProductHTML(p);
+            });
+            container.innerHTML = html;
+        },
+
+        handleSearch(query) {
+            const container = document.getElementById('search-results');
+            if(!query.trim()) {
+                container.innerHTML = `<p style="grid-column: span 2; text-align: center; color: var(--text-light); margin-top: 20px;">Type to start searching</p>`;
+                return;
+            }
+
+            const lowerQ = query.toLowerCase();
+            const filtered = products.filter(p => p.name.toLowerCase().includes(lowerQ) || p.category.toLowerCase().includes(lowerQ));
+
+            if(filtered.length === 0) {
+                container.innerHTML = `<p style="grid-column: span 2; text-align: center; color: var(--text-light); margin-top: 20px;">No products found</p>`;
+                return;
+            }
+
+            let html = '';
+            filtered.forEach(p => {
+                html += this.getProductHTML(p);
+            });
+            container.innerHTML = html;
+        },
+
+        openDetails(id) {
+            currentProduct = products.find(p => p.id === id);
+            document.getElementById('detail-img').src = currentProduct.img;
+            document.getElementById('detail-title').innerText = currentProduct.name;
+            document.getElementById('detail-price').innerText = `৳${currentProduct.price}`;
+            document.getElementById('detail-desc').innerText = currentProduct.desc;
+            document.getElementById('detail-category').innerText = currentProduct.category;
+            this.navigate('details');
+        },
+
+        addCurrentToCart() {
+            if(currentProduct) this.addToCart(currentProduct.id);
+        },
+
+        addToCart(id) {
+            const prod = products.find(p => p.id === id);
+            const existing = cart.find(item => item.id === id);
+            
+            if(existing) {
+                existing.quantity += 1;
+            } else {
+                cart.push({ ...prod, quantity: 1 });
+            }
+            this.saveCart();
+            this.showToast('Added to Cart');
+        },
+
+        buyNow(id) {
+            // Add to cart if not present, then proceed to checkout
+            const existing = cart.find(item => item.id === id);
+            if(!existing) {
+                const prod = products.find(p => p.id === id);
+                cart.push({ ...prod, quantity: 1 });
+                this.saveCart();
+            }
+            this.navigate('checkout');
+        },
+
+        buyNowCurrent() {
+            if(currentProduct) this.buyNow(currentProduct.id);
+        },
+
+        updateQty(id, change) {
+            const itemIndex = cart.findIndex(item => item.id === id);
+            if(itemIndex > -1) {
+                cart[itemIndex].quantity += change;
+                if(cart[itemIndex].quantity <= 0) {
+                    cart.splice(itemIndex, 1);
+                }
+                this.saveCart();
+                this.renderCart();
+            }
+        },
+
+        removeFromCart(id) {
+            cart = cart.filter(item => item.id !== id);
+            this.saveCart();
+            this.renderCart();
+            this.showToast('Item removed');
+        },
+
+        clearCart() {
+            if(cart.length === 0) return;
+            if(confirm("Are you sure you want to clear your cart?")) {
+                cart =[];
+                this.saveCart();
+                this.renderCart();
+            }
+        },
+
+        saveCart() {
+            localStorage.setItem('eshop_cart_v2', JSON.stringify(cart));
+            this.updateCartBadge();
+        },
+
+        updateCartBadge() {
+            const badge = document.getElementById('nav-cart-badge');
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            if(totalItems > 0) {
+                badge.innerText = totalItems > 99 ? '99+' : totalItems;
+                badge.style.display = 'flex';
+            } else {
+                badge.style.display = 'none';
+            }
+        },
+
+        renderCart() {
+            const container = document.getElementById('cart-items-container');
+            const emptyState = document.getElementById('cart-empty');
+            const summary = document.getElementById('cart-summary');
+            
+            if(cart.length === 0) {
+                container.innerHTML = '';
+                emptyState.style.display = 'block';
+                summary.style.display = 'none';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+            summary.style.display = 'block';
+            
+            let html = '';
+            let subtotal = 0;
+            
+            cart.forEach(item => {
+                subtotal += (item.price * item.quantity);
+                html += `
+                    <div class="cart-item">
+                        <img src="${item.img}" alt="${item.name}">
+                        <div class="cart-item-info">
+                            <div class="cart-item-title">${item.name}</div>
+                            <div class="cart-item-price">৳${item.price}</div>
+                            <div class="qty-controls">
+                                <button class="qty-btn" onclick="app.updateQty(${item.id}, -1)">-</button>
+                                <span style="font-size: 14px; font-weight: 600; width: 20px; text-align: center;">${item.quantity}</span>
+                                <button class="qty-btn" onclick="app.updateQty(${item.id}, 1)">+</button>
+                            </div>
+                        </div>
+                        <div class="remove-btn" onclick="app.removeFromCart(${item.id})">
+                            <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+                        </div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+            
+            const deliveryFee = 60;
+            document.getElementById('cart-subtotal').innerText = `৳${subtotal}`;
+            document.getElementById('cart-total').innerText = `৳${subtotal + deliveryFee}`;
+        },
+
+        renderCheckout() {
+            if(cart.length === 0) {
+                this.navigate('cart');
+                return;
+            }
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const total = subtotal + 60; // plus delivery fee
+            document.getElementById('checkout-final-total').innerText = `৳${total}`;
+        },
+
+        selectPayment(type) {
+            document.querySelectorAll('.radio-option').forEach(el => el.classList.remove('selected'));
+            document.getElementById('opt-' + type).classList.add('selected');
+        },
+
+        copyNumber() {
+            const num = "01827006036";
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(num).then(() => this.showToast('Number Copied!'));
+            } else {
+                const t = document.createElement("textarea");
+                t.value = num;
+                document.body.appendChild(t);
+                t.select();
+                try {
+                    document.execCommand("copy");
+                    this.showToast('Number Copied!');
+                } catch(err) {
+                    this.showToast('Failed to copy');
+                }
+                document.body.removeChild(t);
+            }
+        },
+
+        async placeOrder() {
+            if(cart.length === 0) return this.showToast("Cart is empty!");
+            if(!currentUser) return this.showToast("Please login first");
+
+            const name = document.getElementById('chk-name').value.trim();
+            const phone = document.getElementById('chk-phone').value.trim();
+            const address = document.getElementById('chk-address').value.trim();
+            const trxid = document.getElementById('chk-trxid').value.trim();
+            const paymentMethod = document.querySelector('input[name="payment"]:checked').value;
+
+            if(!name || !phone || !address || !trxid) {
+                return this.showToast("Please fill all shipping and payment details");
+            }
+
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const totalAmount = subtotal + 60;
+
+            const orderData = {
+                userId: currentUser.uid,
+                email: currentUser.email,
+                name: name,
+                phone: phone,
+                address: address,
+                paymentMethod: paymentMethod,
+                trxId: trxid,
+                items: cart,
+                totalAmount: totalAmount,
+                status: "Pending",
+                date: new Date().toLocaleString()
+            };
+
+            const btn = document.querySelector('#checkout .btn');
+            btn.innerHTML = 'Processing...';
+            btn.disabled = true;
+
+            try {
+                // Save to Firebase Realtime Database
+                await push(ref(db, `orders/${currentUser.uid}`), orderData);
+                
+                this.showToast("Order placed successfully!");
+                cart =[];
+                this.saveCart();
+                
+                // Clear fields
+                document.getElementById('chk-name').value = '';
+                document.getElementById('chk-phone').value = '';
+                document.getElementById('chk-address').value = '';
+                document.getElementById('chk-trxid').value = '';
+                
+                setTimeout(() => this.navigate('profile'), 1500);
+            } catch (error) {
+                this.showToast("Order failed: " + error.message);
+            } finally {
+                btn.innerHTML = 'Confirm Order';
+                btn.disabled = false;
+            }
+        },
+
+        fetchOrders() {
+            if(!currentUser) return;
+            const container = document.getElementById('order-history-container');
+            container.innerHTML = `<p class="text-center" style="font-size: 13px; margin: 20px 0;">Loading orders...</p>`;
+            
+            const ordersRef = ref(db, `orders/${currentUser.uid}`);
+            onValue(ordersRef, (snapshot) => {
+                const data = snapshot.val();
+                if(!data) {
+                    container.innerHTML = `<p class="text-center" style="color: var(--text-light); font-size: 14px; margin: 20px 0;">No orders found yet.</p>`;
+                    return;
+                }
+
+                let html = '';
+                // Convert to array and reverse to show newest first
+                const ordersArr = Object.keys(data).map(key => ({ id: key, ...data[key] })).reverse();
+                
+                ordersArr.forEach(order => {
+                    html += `
+                        <div class="order-card">
+                            <div class="order-header">
+                                <span style="font-size: 12px; font-weight: 600; color: var(--text-light);">${order.date.split(',')[0]}</span>
+                                <span class="order-status">${order.status}</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <p style="font-size: 13px; color: var(--text-main); font-weight: 500;">${order.items.length} Items</p>
+                                    <p style="font-size: 11px; color: var(--text-light);">TrxID: ${order.trxId}</p>
+                                </div>
+                                <h4 style="color: var(--primary);">৳${order.totalAmount}</h4>
+                            </div>
+                        </div>
+                    `;
+                });
+                container.innerHTML = html;
+            }, { onlyOnce: true }); // Fetch once per view to save bandwidth
+        },
+
+        async submitSupport() {
+            const subject = document.getElementById('support-subject').value.trim();
+            const msg = document.getElementById('support-msg').value.trim();
+            
+            if(!subject || !msg) return this.showToast('Please fill all fields');
+            if(!currentUser) return this.showToast('You must be logged in');
+
+            const btn = document.querySelector('#support .btn');
+            btn.innerHTML = 'Submitting...';
+
+            try {
+                await push(ref(db, 'supportTickets'), {
+                    userId: currentUser.uid,
+                    email: currentUser.email,
+                    subject: subject,
+                    message: msg,
+                    status: 'Open',
+                    timestamp: new Date().toLocaleString()
+                });
+                this.showToast('Ticket submitted! We will contact you.');
+                document.getElementById('support-subject').value = '';
+                document.getElementById('support-msg').value = '';
+            } catch (e) {
+                this.showToast('Failed to send message');
+            } finally {
+                btn.innerHTML = 'Submit Ticket';
+            }
+        }
+    };
+
+    // Attach to window for inline HTML handlers
+    window.app = app;
+
+    // Firebase Auth Listener
+    onAuthStateChanged(auth, user => {
+        const splash = document.getElementById('splash');
+        currentUser = user;
+        
+        // Hide splash after a short delay for smooth transition
+        setTimeout(() => {
+            splash.style.display = 'none';
+            if(user) {
+                document.getElementById('profile-email').innerText = user.email;
+                app.navigate('home');
+            } else {
+                app.navigate('login');
+            }
+        }, 1200);
+    });
+
+    // Initial setup
+    app.updateCartBadge();
+
+    // Slider Logic (Touch/Swipe enabled)
+    const sliderTrack = document.getElementById('slider-track');
+    const dots = document.querySelectorAll('.dot');
+    let currentSlide = 0;
+    let startX = 0;
+    let autoSlideInterval;
+
+    function updateSlider() {
+        sliderTrack.style.transform = `translateX(-${currentSlide * 100 / 3}%)`;
+        dots.forEach(d => d.classList.remove('active'));
+        dots[currentSlide].classList.add('active');
+    }
+
+    function startAutoSlide() {
+        autoSlideInterval = setInterval(() => {
+            if(document.getElementById('home').style.display === 'block') {
+                currentSlide = (currentSlide + 1) % 3;
+                updateSlider();
+            }
+        }, 4000);
+    }
+    
+    startAutoSlide();
+
+    sliderTrack.addEventListener('touchstart', e => {
+        startX = e.touches[0].clientX;
+        clearInterval(autoSlideInterval); // pause on touch
+    }, {passive: true});
+
+    sliderTrack.addEventListener('touchend', e => {
+        let endX = e.changedTouches[0].clientX;
+        if(startX - endX > 50) { // swipe left
+            currentSlide = (currentSlide + 1) % 3;
+            updateSlider();
+        } else if(endX - startX > 50) { // swipe right
+            currentSlide = (currentSlide - 1 + 3) % 3;
+            updateSlider();
+        }
+        startAutoSlide(); // resume
+    }, {passive: true});
+
+</script>
+</body>
+</html>
